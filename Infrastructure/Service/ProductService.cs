@@ -86,7 +86,7 @@ public class ProductService : IProducts
             string checkSql = "SELECT COUNT(*) FROM orderitems WHERE product_id = @id";
             using var checkCmd = new NpgsqlCommand(checkSql, connection);
             checkCmd.Parameters.AddWithValue("id", id);
-            long count = (long)checkCmd.ExecuteScalar()!;
+            int count = (int)checkCmd.ExecuteScalar()!;
             if (count > 0)
             {
                 Console.WriteLine(" Ошибка: Нельзя удалить товар, который присутствует в заказах.");

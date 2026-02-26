@@ -1,4 +1,5 @@
 using System;
+using Dapper;
 using Domain.Entities;
 using Infrastructure.Interface;
 using Npgsql;
@@ -17,24 +18,21 @@ public class OrderService : IOrders
         {
             if (items == null || items.Count == 0)
             {
-                Console.WriteLine(" Ошибка: Заказ должен содержать хотя бы один товар.");
+                Console.WriteLine("Ошибка");
                 return;
             }
 
             using var connection = new NpgsqlConnection(connectionString);
             connection.Open();
-            using var transaction = connection.BeginTransaction();
-
             try
             {
                 string userCheckSql = "SELECT COUNT(*) FROM users WHERE id = @userId";
-                using var userCheckCmd = new NpgsqlCommand(userCheckSql, connection, transaction);
+                using var userCheckCmd = new NpgsqlCommand(userCheckSql, connection);
                 userCheckCmd.Parameters.AddWithValue("userId", order.UserId);
                 long userCount = (long)userCheckCmd.ExecuteScalar()!;
                 if (userCount == 0)
                 {
                     Console.WriteLine(" Ошибка: Пользователь не найден.");
-                    transaction.Rollback();
                     return;
                 }
 
@@ -42,14 +40,13 @@ public class OrderService : IOrders
                 foreach (var item in items)
                 {
                     string productSql = "SELECT price, quantity FROM products WHERE id = @productId";
-                    using var productCmd = new NpgsqlCommand(productSql, connection, transaction);
+                    using var productCmd = new NpgsqlCommand(productSql, connection);
                     productCmd.Parameters.AddWithValue("productId", item.ProductId);
                     using var reader = productCmd.ExecuteReader();
 
                     if (!reader.Read())
                     {
                         Console.WriteLine($" Ошибка: Товар с ID {item.ProductId} не найден.");
-                        transaction.Rollback();
                         return;
                     }
 
@@ -60,7 +57,6 @@ public class OrderService : IOrders
                     if (stockQty < item.Quantity)
                     {
                         Console.WriteLine($" Ошибка: Недостаточно товара (ID={item.ProductId}). На складе: {stockQty}, запрошено: {item.Quantity}.");
-                        transaction.Rollback();
                         return;
                     }
 
@@ -75,7 +71,7 @@ public class OrderService : IOrders
                 string insertOrderSql = @"INSERT INTO orders(user_id, total_amount, status, created_at)
                                           VALUES (@userId, @totalAmount, @status, @createdAt)
                                           RETURNING id";
-                using var insertOrderCmd = new NpgsqlCommand(insertOrderSql, connection, transaction);
+                using var insertOrderCmd = new NpgsqlCommand(insertOrderSql, connection);
                 insertOrderCmd.Parameters.AddWithValue("userId", order.UserId);
                 insertOrderCmd.Parameters.AddWithValue("totalAmount", order.Total_Amount);
                 insertOrderCmd.Parameters.AddWithValue("status", order.OrderStatusId);
@@ -86,7 +82,7 @@ public class OrderService : IOrders
                 {
                     string insertItemSql = @"INSERT INTO orderitems(product_id, order_id, quantity, amount)
                                              VALUES (@productId, @orderId, @quantity, @amount)";
-                    using var insertItemCmd = new NpgsqlCommand(insertItemSql, connection, transaction);
+                    using var insertItemCmd = new NpgsqlCommand(insertItemSql, connection);
                     insertItemCmd.Parameters.AddWithValue("productId", item.ProductId);
                     insertItemCmd.Parameters.AddWithValue("orderId", newOrderId);
                     insertItemCmd.Parameters.AddWithValue("quantity", item.Quantity);
@@ -94,19 +90,17 @@ public class OrderService : IOrders
                     insertItemCmd.ExecuteNonQuery();
 
                     string updateStockSql = "UPDATE products SET quantity = quantity - @qty WHERE id = @productId";
-                    using var updateStockCmd = new NpgsqlCommand(updateStockSql, connection, transaction);
+                    using var updateStockCmd = new NpgsqlCommand(updateStockSql, connection);
                     updateStockCmd.Parameters.AddWithValue("qty", item.Quantity);
                     updateStockCmd.Parameters.AddWithValue("productId", item.ProductId);
                     updateStockCmd.ExecuteNonQuery();
                 }
 
-                transaction.Commit();
                 Console.WriteLine($"Заказ #{newOrderId} успешно создан. Сумма: {totalAmount:C}");
             }
             catch (Exception)
             {
-                transaction.Rollback();
-                throw;
+              System.Console.WriteLine("Ошибка");
             }
         }
         catch (Exception ex)
@@ -148,19 +142,17 @@ public class OrderService : IOrders
         {
             using var connection = new NpgsqlConnection(connectionString);
             connection.Open();
-            using var transaction = connection.BeginTransaction();
 
             string deleteItemsSql = "DELETE FROM orderitems WHERE order_id = @id";
-            using var deleteItemsCmd = new NpgsqlCommand(deleteItemsSql, connection, transaction);
+            using var deleteItemsCmd = new NpgsqlCommand(deleteItemsSql, connection);
             deleteItemsCmd.Parameters.AddWithValue("id", id);
             deleteItemsCmd.ExecuteNonQuery();
 
             string deleteOrderSql = "DELETE FROM orders WHERE id = @id";
-            using var deleteOrderCmd = new NpgsqlCommand(deleteOrderSql, connection, transaction);
+            using var deleteOrderCmd = new NpgsqlCommand(deleteOrderSql, connection);
             deleteOrderCmd.Parameters.AddWithValue("id", id);
             deleteOrderCmd.ExecuteNonQuery();
 
-            transaction.Commit();
             Console.WriteLine(" Заказ успешно удалён.");
         }
         catch (Exception ex)
@@ -177,24 +169,13 @@ public class OrderService : IOrders
             using var connection = new NpgsqlConnection(connectionString);
             connection.Open();
             string sql = "SELECT id, user_id, total_amount, status, created_at, delivered_at FROM orders";
-            using var command = new NpgsqlCommand(sql, connection);
-            using var reader = command.ExecuteReader();
-            while (reader.Read())
-            {
-                orders.Add(new Orders
-                {
-                    Id = reader.GetInt32(0),
-                    UserId = reader.GetInt32(1),
-                    Total_Amount = reader.GetDecimal(2),
-                    OrderStatusId = reader.GetInt32(3),
-                    CreatedAt = reader.GetDateTime(4),
-                    DeliveredAt = reader.GetDateTime(5)
-                });
-            }
+            var command = new NpgsqlCommand(sql, connection);
+           orders = connection.Query<Orders>(sql).ToList();
+            
         }
         catch (Exception ex)
         {
-            Console.WriteLine($"Ошибка при получении заказов: {ex.Message}");
+       System.Console.WriteLine("Ошибка при получении заказов: {0}", ex.Message);
         }
         return orders;
     }

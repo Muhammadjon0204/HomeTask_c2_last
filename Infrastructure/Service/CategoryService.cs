@@ -19,7 +19,7 @@ public class CategoryService : ICategories
             string checkSql = "SELECT COUNT(*) FROM categories WHERE name = @name";
             using var checkCmd = new NpgsqlCommand(checkSql, connection);
             checkCmd.Parameters.AddWithValue("name", category.Name);
-            long count = (long)checkCmd.ExecuteScalar()!;
+            int count = (int)checkCmd.ExecuteScalar()!;
             if (count > 0)
             {
                 Console.WriteLine(" Ошибка: Категория с таким названием уже существует.");
@@ -50,7 +50,7 @@ public class CategoryService : ICategories
             using var checkCmd = new NpgsqlCommand(checkSql, connection);
             checkCmd.Parameters.AddWithValue("name", category.Name);
             checkCmd.Parameters.AddWithValue("id", category.Id);
-            long count = (long)checkCmd.ExecuteScalar()!;
+            int count = (int)checkCmd.ExecuteScalar()!;
             if (count > 0)
             {
                 Console.WriteLine("Ошибка: Категория с таким названием уже существует.");
@@ -81,7 +81,7 @@ public class CategoryService : ICategories
             string checkSql = "SELECT COUNT(*) FROM products WHERE category_id = @id";
             using var checkCmd = new NpgsqlCommand(checkSql, connection);
             checkCmd.Parameters.AddWithValue("id", id);
-            long count = (long)checkCmd.ExecuteScalar()!;
+            int count = (int)checkCmd.ExecuteScalar()!;
             if (count > 0)
             {
                 Console.WriteLine(" Ошибка: Нельзя удалить категорию, в которой есть товары.");
@@ -110,7 +110,7 @@ public class CategoryService : ICategories
             string checkSql = "SELECT COUNT(*) FROM products WHERE category_id = @id AND quantity > 0";
             using var checkCmd = new NpgsqlCommand(checkSql, connection);
             checkCmd.Parameters.AddWithValue("id", id);
-            long count = (long)checkCmd.ExecuteScalar()!;
+            int count = (int)checkCmd.ExecuteScalar()!;
             if (count > 0)
             {
                 Console.WriteLine(" Ошибка: Нельзя деактивировать категорию с активными товарами.");

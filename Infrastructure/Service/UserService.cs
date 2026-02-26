@@ -1,3 +1,5 @@
+using System.Collections;
+using Dapper;
 using Domain.Entities;
 using Infrastructure.Interface;
 using Npgsql;
@@ -11,42 +13,17 @@ public class UserService : IUsers
 
     public void AddUser(Users user)
     {
-        try
-        {
             using var connection = new NpgsqlConnection(connectionString);
             connection.Open();
 
-            string checkSql = "SELECT COUNT(*) FROM users WHERE email = @email OR phone = @phone";
-            using var checkCmd = new NpgsqlCommand(checkSql, connection);
-            checkCmd.Parameters.AddWithValue("email", user.Email);
-            checkCmd.Parameters.AddWithValue("phone", user.Phone);
-            long count = (long)checkCmd.ExecuteScalar()!;
-            if (count > 0)
-            {
-                Console.WriteLine(" Ошибка: Пользователь с таким email или телефоном уже существует.");
-                return;
-            }
-
             string sql = "INSERT INTO users(fullname, email, phone, address) VALUES (@fullname, @email, @phone, @address)";
-            using var command = new NpgsqlCommand(sql, connection);
-            command.Parameters.AddWithValue("fullname", user.FullName);
-            command.Parameters.AddWithValue("email", user.Email);
-            command.Parameters.AddWithValue("phone", user.Phone);
-            command.Parameters.AddWithValue("address", user.Address);
-            command.ExecuteNonQuery();
+            int result = connection.Execute(sql,user);
             Console.WriteLine(" Пользователь успешно добавлен.");
-        }
-        catch (Exception ex)
-        {
-            Console.WriteLine($" Ошибка при добавлении пользователя: {ex.Message}");
-        }
     }
 
     public void UpdateUser(Users user)
     {
-        try
-        {
-            using var connection = new NpgsqlConnection(connectionString);
+       using var connection = new NpgsqlConnection(connectionString);
             connection.Open();
 
             string checkSql = "SELECT COUNT(*) FROM users WHERE (email = @email OR phone = @phone) AND id != @id";
@@ -60,22 +37,12 @@ public class UserService : IUsers
                 Console.WriteLine(" Ошибка: Email или телефон уже используется другим пользователем.");
                 return;
             }
-
             string sql = "UPDATE users SET fullname = @fullname, email = @email, phone = @phone, address = @address WHERE id = @id";
-            using var command = new NpgsqlCommand(sql, connection);
-            command.Parameters.AddWithValue("fullname", user.FullName);
-            command.Parameters.AddWithValue("email", user.Email);
-            command.Parameters.AddWithValue("phone", user.Phone);
-            command.Parameters.AddWithValue("address", user.Address);
-            command.Parameters.AddWithValue("id", user.Id);
-            command.ExecuteNonQuery();
+            int result = connection.Execute(sql,user);
             Console.WriteLine(" Пользователь успешно обновлён.");
         }
-        catch (Exception ex)
-        {
-            Console.WriteLine($" Ошибка при обновлении пользователя: {ex.Message}");
-        }
-    }
+      
+    
 
     public void DeleteUser(int id)
     {
@@ -95,14 +62,12 @@ public class UserService : IUsers
             }
 
             string sql = "DELETE FROM users WHERE id = @id";
-            using var command = new NpgsqlCommand(sql, connection);
-            command.Parameters.AddWithValue("id", id);
-            command.ExecuteNonQuery();
+            int command = connection.Execute(sql, id);
             Console.WriteLine(" Пользователь успешно удалён.");
         }
         catch (Exception ex)
         {
-            Console.WriteLine($" Ошибка при удалении пользователя: {ex.Message}");
+           System.Console.WriteLine("Ошибка при удалении пользователя: {0}", ex.Message);
         }
     }
 
@@ -114,24 +79,12 @@ public class UserService : IUsers
             using var connection = new NpgsqlConnection(connectionString);
             connection.Open();
             string sql = "SELECT * FROM users";
-            using var command = new NpgsqlCommand(sql, connection);
-            using var reader = command.ExecuteReader();
-            while (reader.Read())
-            {
-                users.Add(new Users
-                {
-                    Id = reader.GetInt32(0),
-                    FullName = reader.GetString(1),
-                    Email = reader.GetString(2),
-                    Phone = reader.GetString(3),
-                    Address = reader.GetString(4)
-                });
-            }
+            users = connection.Query<Users>(sql).ToList();
         }
         catch (Exception ex)
         {
             Console.WriteLine($" Ошибка при получении пользователей: {ex.Message}");
         }
-        return users;
+            return users;
     }
 }

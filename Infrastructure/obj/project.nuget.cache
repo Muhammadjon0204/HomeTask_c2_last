@@ -1,9 +1,10 @@
 {
   "version": 2,
-  "dgSpecHash": "CghcCx5/qqg=",
+  "dgSpecHash": "xF8+nwIsm9s=",
   "success": true,
   "projectFilePath": "C:\\Users\\user\\Desktop\\C_SHARP\\CSHARP2\\c2_w3_lastchw\\Infrastructure\\Infrastructure.csproj",
   "expectedPackageFiles": [
+    "C:\\Users\\user\\.nuget\\packages\\dapper\\2.1.66\\dapper.2.1.66.nupkg.sha512",
     "C:\\Users\\user\\.nuget\\packages\\microsoft.extensions.dependencyinjection.abstractions\\8.0.2\\microsoft.extensions.dependencyinjection.abstractions.8.0.2.nupkg.sha512",
     "C:\\Users\\user\\.nuget\\packages\\microsoft.extensions.logging.abstractions\\8.0.2\\microsoft.extensions.logging.abstractions.8.0.2.nupkg.sha512",
     "C:\\Users\\user\\.nuget\\packages\\npgsql\\9.0.4\\npgsql.9.0.4.nupkg.sha512"
