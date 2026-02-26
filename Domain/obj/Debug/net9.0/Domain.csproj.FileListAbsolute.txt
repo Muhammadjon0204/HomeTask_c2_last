@@ -1,0 +1,11 @@
+C:\Users\user\Desktop\C_SHARP\CSHARP2\c2_w3_lastchw\Domain\bin\Debug\net9.0\Domain.deps.json
+C:\Users\user\Desktop\C_SHARP\CSHARP2\c2_w3_lastchw\Domain\bin\Debug\net9.0\Domain.dll
+C:\Users\user\Desktop\C_SHARP\CSHARP2\c2_w3_lastchw\Domain\bin\Debug\net9.0\Domain.pdb
+C:\Users\user\Desktop\C_SHARP\CSHARP2\c2_w3_lastchw\Domain\obj\Debug\net9.0\Domain.GeneratedMSBuildEditorConfig.editorconfig
+C:\Users\user\Desktop\C_SHARP\CSHARP2\c2_w3_lastchw\Domain\obj\Debug\net9.0\Domain.AssemblyInfoInputs.cache
+C:\Users\user\Desktop\C_SHARP\CSHARP2\c2_w3_lastchw\Domain\obj\Debug\net9.0\Domain.AssemblyInfo.cs
+C:\Users\user\Desktop\C_SHARP\CSHARP2\c2_w3_lastchw\Domain\obj\Debug\net9.0\Domain.csproj.CoreCompileInputs.cache
+C:\Users\user\Desktop\C_SHARP\CSHARP2\c2_w3_lastchw\Domain\obj\Debug\net9.0\Domain.dll
+C:\Users\user\Desktop\C_SHARP\CSHARP2\c2_w3_lastchw\Domain\obj\Debug\net9.0\refint\Domain.dll
+C:\Users\user\Desktop\C_SHARP\CSHARP2\c2_w3_lastchw\Domain\obj\Debug\net9.0\Domain.pdb
+C:\Users\user\Desktop\C_SHARP\CSHARP2\c2_w3_lastchw\Domain\obj\Debug\net9.0\ref\Domain.dll
